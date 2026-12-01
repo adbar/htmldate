@@ -2017,3 +2017,63 @@ def test_json_ld_unclosed_date_value():
     # the date and its time are parsed, never the long rest
     parsed = [call.args[0] for call in parser.call_args_list]
     assert parsed and all("lorem" not in value for value in parsed)
+
+
+@pytest.mark.parametrize(
+    "value,kwargs,expected",
+    [
+        # same-day timestamp after min_date must not be rejected on midnight
+        (
+            "2020-05-10T15:00:00",
+            {"min_date": "2020-05-10T12:00:00"},
+            "2020-05-10 15:00:00",
+        ),
+        (
+            "2020-05-10 15:00:00 +0100",
+            {"min_date": "2020-05-10T12:00:00+00:00"},
+            "2020-05-10 15:00:00",
+        ),
+        # same-day timestamp past max_date must not fall back to midnight
+        ("2020-05-10T15:00:00", {"max_date": "2020-05-10T12:00:00"}, None),
+        (
+            "2020-05-10 15:00:00 +0000",
+            {"max_date": "2020-05-10T12:00:00+00:00"},
+            None,
+        ),
+        # unparseable time still falls back to the calendar date
+        (
+            "2020-05-10T99:99:99",
+            {"max_date": "2020-05-10T12:00:00"},
+            "2020-05-10 00:00:00",
+        ),
+    ],
+)
+def test_pattern_search_timestamp_bounds(value, kwargs, expected):
+    "pattern_search validates the parsed timestamp against min_date and max_date."
+    doc = (
+        '<html><head><script type="application/ld+json">'
+        f'{{"@type": "NewsArticle", "datePublished": "{value}"}}'
+        "</script></head><body></body></html>"
+    )
+    assert (
+        find_date(
+            doc,
+            original_date=True,
+            extensive_search=False,
+            outputformat="%Y-%m-%d %H:%M:%S",
+            **kwargs,
+        )
+        == expected
+    )
+    # TIMESTAMP_PATTERN rescue path on a body timestamp
+    body = f"<html><body><span>{value}</span></body></html>"
+    if " " not in value:
+        assert (
+            find_date(
+                body,
+                extensive_search=False,
+                outputformat="%Y-%m-%d %H:%M:%S",
+                **kwargs,
+            )
+            == expected
+        )
