@@ -815,6 +815,10 @@ def test_fast_mode_bare_date():
     for text in ("2020-1-15", "2020-1-15T10:00:00"):
         doc = f"<html><body><p>Posted {text} by someone</p></body></html>"
         assert find_date(doc, extensive_search=False) == "2020-01-15"
+    # other unlabelled forms are left to the extensive mode
+    for text in ("2021/03/15", "2021.03.15", "20210315", "15.03.2021"):
+        doc = f"<html><body><p>Lorem {text} dolor</p></body></html>"
+        assert find_date(doc, extensive_search=False) is None, text
     # dates in attributes, comments and script/style are not accepted
     for snippet in (
         '<a href="/theme.css?v=2021-03-04">menu</a>',

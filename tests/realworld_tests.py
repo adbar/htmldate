@@ -46,7 +46,6 @@ MOCK_PAGES = {
     "https://www.austria.info/": "austria.info.html",
     "https://www.befifty.de/home/2017/7/12/unter-uns-montauk": "befifty.montauk.html",
     "https://www.beltz.de/fachmedien/paedagogik/didacta_2019_in_koeln_19_23_februar/beltz_veranstaltungen_didacta_2016/veranstaltung.html?tx_news_pi1%5Bnews%5D=14392&tx_news_pi1%5Bcontroller%5D=News&tx_news_pi1%5Baction%5D=detail&cHash=10b1a32fb5b2b05360bdac257b01c8fa": "beltz.de.didakta.html",
-    "https://www.bfs.de/SharedDocs/Pressemitteilungen/BfS/DE/2022/001.html": "bfs.de.pressemitteilung-2022-001.html",
     "https://www.channelpartner.de/a/sieben-berufe-die-zukunft-haben,3050673": "channelpartner.de.berufe.html",
     "https://www.creativecommons.at/faircoin-hackathon": "creativecommons.at.faircoin.html",
     "https://www.deutschland.de/en": "deutschland.de.en.html",
@@ -742,11 +741,11 @@ def test_readme_mock_pages():
         find_date(govuk, outputformat="%Y-%m-%dT%H:%M:%S%z")
         == "2018-04-05T10:46:37+0100"
     )
-    bfs = load_mock_page(
-        "https://www.bfs.de/SharedDocs/Pressemitteilungen/BfS/DE/2022/001.html"
+    carta = load_mock_page(
+        "http://carta.info/der-neue-trend-muss-statt-wunschkoalition/"
     )
-    assert find_date(bfs) == "2022-01-25"
-    assert find_date(bfs, extensive_search=False) is None
+    assert find_date(carta) == "2012-05-08"
+    assert find_date(carta, extensive_search=False) is None
 
 
 def test_dependencies():

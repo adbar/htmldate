@@ -65,15 +65,17 @@ $ htmldate --original -u https://www.gov.uk/government/publications/open-standar
 Htmldate examines markup and text, from the most to the least reliable
 sources, and stops at the first valid date:
 
-1.  **URL**: a complete date in the URL or in the canonical link.
+1.  **URL**: a complete date in the URL or in the canonical link
 2.  **Header markup**: `meta` elements, including [Open Graph
-    protocol](https://ogp.me/) attributes, then JSON-LD structured data.
-3.  **Document structure**: `abbr` and `time` elements, elements whose
-    attributes suggest a date (e.g. `entry-date`), titles.
+    protocol](https://ogp.me/) attributes, then JSON-LD structured data
+3.  **Document structure**: `abbr` elements, elements whose attributes
+    suggest a date (e.g. `entry-date`), titles and `h1` headings, then
+    `time` elements
 4.  **Patterns in the code**: timestamps, image file names and
-    CMS-specific expressions.
+    CMS-specific expressions
 5.  **Text**: in `extensive` mode all potential dates are collected and
-    a disambiguation algorithm determines the best one.
+    a disambiguation algorithm determines the best one. The `fast` mode
+    only accepts an ISO date such as `2021-03-15`
 
 Finally, the output is validated and converted to the chosen format.
 

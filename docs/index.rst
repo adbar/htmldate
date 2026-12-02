@@ -89,7 +89,7 @@ How it works
 2. **Header markup**: ``meta`` elements, including `Open Graph protocol <https://ogp.me/>`_ attributes and a large number of CMS idiosyncrasies, then JSON-LD structured data
 3. **Document structure**: ``abbr`` elements, elements whose class, id or itemprop suggest a date (e.g. ``entry-date`` or ``byline``), the title and ``h1`` headings, then ``time`` elements
 4. **Patterns in the code**: timestamps, dates in image file names and CMS-specific expressions
-5. **Text**: in ``extensive`` mode, all text segments are parsed and a disambiguation algorithm determines the most probable date, with copyright and year mentions as a last resort. The ``fast`` mode only accepts a year-month-day date at this stage
+5. **Text**: in ``extensive`` mode, all text segments are parsed and a disambiguation algorithm determines the most probable date, with copyright and year mentions as a last resort. The ``fast`` mode only accepts an ISO date such as ``2021-03-15`` at this stage
 
 Each date is checked for plausibility, within the bounds set by ``min_date`` and ``max_date``.
 The library outputs either the last update (the default) or the original publication date, in the desired format.

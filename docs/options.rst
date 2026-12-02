@@ -93,16 +93,16 @@ The fast mode skips this step: it outputs fewer dates but they are more often co
 
 .. code-block:: python
 
-    >>> find_date('https://www.bfs.de/SharedDocs/Pressemitteilungen/BfS/DE/2022/001.html')
-    '2022-01-25'
-    >>> find_date('https://www.bfs.de/SharedDocs/Pressemitteilungen/BfS/DE/2022/001.html', extensive_search=False)
+    >>> find_date('http://carta.info/der-neue-trend-muss-statt-wunschkoalition/')
+    '2012-05-08'
+    >>> find_date('http://carta.info/der-neue-trend-muss-statt-wunschkoalition/', extensive_search=False)
     >>>
 
 Both modes read dates in markup.
 In date elements, both recognize month names in English, French, German, Indonesian, Polish, Russian and Turkish, as well as year-month-day forms in Chinese, Japanese and Korean.
 In running text, the fast mode only reads ISO dates such as ``2021-03-15`` and labelled dates such as ``Published on 15.03.2021``.
 The extensive mode also reads unlabelled forms such as ``15.03.2021`` and month names there.
-It also uses `dateparser <https://github.com/scrapinghub/dateparser>`_ and thus recognizes further languages such as Spanish, Italian, Dutch or Portuguese.
+It also uses `dateparser <https://github.com/scrapinghub/dateparser>`_ and thus recognizes further languages such as Spanish, Italian, Dutch or Portuguese in short segments that only hold the date.
 
 
 Original date

@@ -30,7 +30,14 @@ Open-source applications
 
 - `SurfSense <https://github.com/MODSetter/SurfSense>`_, an open-source alternative to NotebookLM, in its web crawl connector
 - `claude-seo <https://github.com/AgriciDaniel/claude-seo>`_, an SEO skill for Claude Code, for publication date detection
-- `graham-essays <https://github.com/ofou/graham-essays>`_ which dates each Paul Graham essay in its EPUB and PDF collection
+
+These applications keep the publication date of web pages through Trafilatura:
+
+- `agno <https://github.com/agno-agi/agno>`_, an agent platform
+- `WeKnora <https://github.com/Tencent/WeKnora>`_, Tencent's LLM knowledge platform
+- `DataFlow <https://github.com/OpenDCAI/DataFlow>`_, an LLM data preparation system
+- `langroid <https://github.com/langroid/langroid>`_, a multi-agent LLM framework
+- `LangAlpha <https://github.com/ginlix-ai/LangAlpha>`_, a financial research agent
 
 
 Various repositories
