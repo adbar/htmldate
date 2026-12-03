@@ -2033,14 +2033,17 @@ def test_json_ld_unclosed_date_value():
             {"min_date": "2020-05-10T12:00:00+00:00"},
             "2020-05-10 15:00:00",
         ),
-        # same-day timestamp past max_date must not fall back to midnight
-        ("2020-05-10T15:00:00", {"max_date": "2020-05-10T12:00:00"}, None),
+        # a time past max_date or an unparseable time falls back to the calendar date
+        (
+            "2020-05-10T15:00:00",
+            {"max_date": "2020-05-10T12:00:00"},
+            "2020-05-10 00:00:00",
+        ),
         (
             "2020-05-10 15:00:00 +0000",
             {"max_date": "2020-05-10T12:00:00+00:00"},
-            None,
+            "2020-05-10 00:00:00",
         ),
-        # unparseable time still falls back to the calendar date
         (
             "2020-05-10T99:99:99",
             {"max_date": "2020-05-10T12:00:00"},

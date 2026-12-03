@@ -610,10 +610,8 @@ def pattern_search(
     # group 2: optional time of day and time zone
     if candidate is None and match[2]:
         candidate = parse_timestamp(match[1] + match[2])
-    result = (
-        validate(candidate, options.min, options.max)
-        if candidate is not None
-        else validate_ymd(match[1], options.min, options.max)
+    result = validate(candidate, options.min, options.max) or validate_ymd(
+        match[1], options.min, options.max
     )
     if result is not None:
         LOGGER.debug("regex found: %s %s", date_pattern, match[0])
