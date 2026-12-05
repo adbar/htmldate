@@ -640,21 +640,21 @@ def pattern_search(
     match = date_pattern.search(text)
     if not match:
         return None
-    date = validate_ymd(match[1], options.min, options.max)
-    if date is None:
-        return None
-    LOGGER.debug("regex found: %s %s", date_pattern, match[0])
+    candidate: datetime | None = None
     # group 3 (JSON): the value goes on after the part TIME_TZ_RE knows,
     # e.g. "2023-07-07 16:13:20 +0100": read it whole first, when the rest is
     # short (a long or unclosed value would keep the parser busy for seconds)
     if match.lastindex == 3 and 0 < len(match[3]) < MAX_SEGMENT_LEN:
-        whole = parse_timestamp(match[1] + (match[2] or "") + match[3])
-        if whole is not None and validate(whole, options.min, options.max):
-            return whole
+        candidate = parse_timestamp(match[1] + (match[2] or "") + match[3])
     # group 2: optional time of day and time zone
-    if match[2]:
-        return custom_parse(match[1] + match[2], options.min, options.max) or date
-    return date
+    if candidate is None and match[2]:
+        candidate = parse_timestamp(match[1] + match[2])
+    result = validate(candidate, options.min, options.max) or validate_ymd(
+        match[1], options.min, options.max
+    )
+    if result is not None:
+        LOGGER.debug("regex found: %s %s", date_pattern, match[0])
+    return result
 
 
 def json_search(
