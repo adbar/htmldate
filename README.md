@@ -171,7 +171,7 @@ Kudos to the following software libraries:
 -   [lxml](http://lxml.de/),
     [dateparser](https://github.com/scrapinghub/dateparser)
 -   A few patterns are derived from the
-    [python-goose](https://github.com/grangier/python-goose),
+    [python-goose](https://github.com/goose3/goose3),
     [metascraper](https://github.com/ianstormtaylor/metascraper),
     [newspaper](https://github.com/codelucas/newspaper) and
     [articleDateExtractor](https://github.com/Webhose/article-date-extractor)
