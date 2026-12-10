@@ -664,7 +664,7 @@ def test_exact_date():
         )
 
     # a shortcut <time> beats an older plain <time> (not min-folded)
-    for attr in ('pubdate="pubdate"', 'class="entry-time"'):
+    for attr in ('pubdate="pubdate"', "pubdate", 'class="entry-time"'):
         htmldoc = BODY.format(
             f'<time datetime="2016-05-05" {attr}></time><time datetime="2010-01-01"></time>'
         )

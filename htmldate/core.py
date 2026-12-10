@@ -524,11 +524,11 @@ def examine_time_elements(
                 class_attr = elem.get("class", "")
                 # mode-specific shortcut attributes
                 if options.original:
-                    shortcut_flag = elem.get(
-                        "pubdate"
-                    ) == "pubdate" or class_attr.startswith(
-                        ("entry-date", "entry-time")
-                    )
+                    # boolean attribute: <time pubdate> or pubdate="pubdate"
+                    shortcut_flag = elem.get("pubdate", "x").lower() in (
+                        "",
+                        "pubdate",
+                    ) or class_attr.startswith(("entry-date", "entry-time"))
                 else:
                     shortcut_flag = class_attr == "updated"
                 # analyze attribute
