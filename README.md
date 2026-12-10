@@ -22,6 +22,10 @@ download to HTML parsing, scraping, and text analysis are included.
 The package is used in production on millions of documents and integrated into
 [thousands of projects](https://github.com/adbar/htmldate/network/dependents).
 
+<p align="center">
+  <a href="https://youtu.be/VndpV9iZvIg"><img alt="Find the Publication Date of Any Web Page with htmldate (video)" src="https://img.youtube.com/vi/VndpV9iZvIg/maxresdefault.jpg" width="75%"></a>
+</p>
+
 
 ## In a nutshell
 
@@ -72,7 +76,8 @@ sources, and stops at the first valid date:
     suggest a date (e.g. `entry-date`), titles and `h1` headings, then
     `time` elements
 4.  **Patterns in the code**: timestamps, image file names and
-    CMS-specific expressions
+    CMS-specific expressions, then the short lines right before and
+    after the `h1` heading, such as a dateline or a byline
 5.  **Text**: in `extensive` mode all potential dates are collected and
     a disambiguation algorithm determines the best one. The `fast` mode
     only accepts an ISO date such as `2021-03-15`

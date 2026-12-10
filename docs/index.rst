@@ -36,6 +36,12 @@ download to HTML parsing, scraping, and text analysis are included.
 The package is used in production on millions of documents and integrated into
 `thousands of projects <https://github.com/adbar/htmldate/network/dependents>`_.
 
+.. raw:: html
+
+    <iframe src="https://www.youtube-nocookie.com/embed/VndpV9iZvIg" title="Find the Publication Date of Any Web Page with htmldate" style="display: block; margin: 0 auto; width: 75%; min-width: min(356px, 100%); aspect-ratio: 16 / 9; border: 0;" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+`Watch the video on YouTube <https://youtu.be/VndpV9iZvIg>`_
+
 
 In a nutshell
 -------------
@@ -88,7 +94,7 @@ How it works
 1. **URL**: a complete date in the URL, given with the ``url`` parameter or found in the canonical link
 2. **Header markup**: ``meta`` elements, including `Open Graph protocol <https://ogp.me/>`_ attributes and a large number of CMS idiosyncrasies, then JSON-LD structured data
 3. **Document structure**: ``abbr`` elements, elements whose class, id or itemprop suggest a date (e.g. ``entry-date`` or ``byline``), the title and ``h1`` headings, then ``time`` elements
-4. **Patterns in the code**: timestamps, dates in image file names and CMS-specific expressions
+4. **Patterns in the code**: timestamps, dates in image file names and CMS-specific expressions, then the short lines right before and after the ``h1`` heading, such as a dateline or a byline
 5. **Text**: in ``extensive`` mode, all text segments are parsed and a disambiguation algorithm determines the most probable date, with copyright and year mentions as a last resort. The ``fast`` mode only accepts an ISO date such as ``2021-03-15`` at this stage
 
 Each date is checked for plausibility, within the bounds set by ``min_date`` and ``max_date``.
