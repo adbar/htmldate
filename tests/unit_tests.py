@@ -904,6 +904,18 @@ def test_try_date_expr():
         "Fri | September 1 | 2017",
     ):
         assert parse(string) == "2017-09-01", string
+    # upper-case month names, also without the external parser
+    for string in ("SEP 1, 2017", "1 SEPTEMBER 2017", "Posted on SEP 1, 2017"):
+        assert parse(string, extensive=False) == "2017-09-01", string
+    # currency codes are still discarded
+    for string in (
+        "USD 1.9.2017",
+        "NIS 1.9.2017",
+        "1 SEPX 2017",
+        "1 XSEP 2017",
+        "SEPÄ 1.9.2017",
+    ):
+        assert parse(string) is None, string
     # wrong, and a date range
     for string in ("201", "14:35:10", "12:00 h", "2005-2006"):
         assert parse(string) is None, string
