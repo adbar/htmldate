@@ -1509,6 +1509,10 @@ def test_search_html():
             False,
             "2020-01-01",
         ),
+        # en dash, em dash and spaces around the range separator
+        (" © Company 2014–2019 ", False, "2019-01-01"),
+        (" Copyright 2014 — 2019 Company ", False, "2019-01-01"),
+        (" © 2014 - 2019 Company ", False, "2019-01-01"),
         # a plain YYYY/MM candidate (no copyright) resolves to the first of the month
         ("2010/05", False, "2010-05-01"),
     ):
