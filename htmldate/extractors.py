@@ -354,11 +354,20 @@ def has_date_cue(string: str, min_date: datetime, max_date: datetime) -> bool:
     return any(_fold_month_name(word) in month_words() for word in WORD.findall(string))
 
 
+# upper-case month names ("15 DEC 2020") are not currency codes, "NIS" can be one
+MONTH_CAPS = "|".join(
+    sorted(
+        (name.upper() for name in MONTH_NUMBERS if name.isascii() and name != "nis"),
+        key=len,
+        reverse=True,
+    )
+)
+
 DISCARD_PATTERNS = re.compile(
     r"^\d{2}:\d{2}(?: |:|$)|"
     r"^\D*\d{4}\D*$|"
     r"[$€¥Ұ£¢₽₱฿#₹]|"  # currency symbols and special characters
-    r"[A-Z]{3}[^A-Z]|"  # currency codes
+    rf"(?<![A-Z])(?!(?:{MONTH_CAPS})(?![^\W\d_]))[A-Z]{{3,}}[^A-Z]|"  # currency codes
     r"(?:^|\D)(?:\+\d{2}|\d{3}|\d{5})\D|"  # tel./IPs/postal codes
     r"ftps?|https?|sftp|"  # protocols
     r"\.(?:com|net|org|info|gov|edu|de|fr|io)\b|"  # TLDs
