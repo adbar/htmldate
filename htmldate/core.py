@@ -184,9 +184,10 @@ TIMESTAMP_PATTERN = re.compile(YMD_TIME_RE)
 TIMESTAMP_LOOSE_PATTERN = re.compile(rf"{YMD_TIME_RE}?")
 
 # extensive search patterns, the groups are the date parts
-# bounded gap \D{0,99} (not \D*) avoids ReDoS
+# bounded gap \D{0,99} (not \D*) avoids ReDoS,
+# the last year of a range: "2014-2019", "2014–2019", "2014 - 2019"
 COPYRIGHT_PATTERN = re.compile(
-    rf"(?:©|\&copy;|Copyright|\(c\))\D{{0,99}}(?:{YEAR_RE})?-?({YEAR_RE})\D"
+    rf"(?:©|\&copy;|Copyright|\(c\))\D{{0,99}}(?:{YEAR_RE})?(?:\s?[-–—]\s?)?({YEAR_RE})\D"
 )
 THREE_PATTERN = re.compile(rf"/({YEAR_RE})/([0-9]{{2}})/([0-9]{{2}})[01/]")
 THREE_LOOSE_PATTERN = re.compile(rf"\D({YEAR_RE})[/.-]([0-9]{{2}})[/.-]([0-9]{{2}})\D")
