@@ -13,6 +13,7 @@ from lxml.html import HtmlElement
 from . import __version__
 from .core import find_date
 from .utils import fetch_url, is_wrong_document
+from .validators import is_valid_format
 
 
 def cli_examine(
@@ -28,6 +29,7 @@ def cli_examine(
         htmlstring,
         extensive_search=not args.fast,
         original_date=args.original,
+        outputformat=args.outputformat,
         verbose=args.verbose,
         min_date=args.mindate,
         max_date=args.maxdate,
@@ -49,6 +51,13 @@ def parse_args(args: list[str]) -> argparse.Namespace:
     )
     argsparser.add_argument(
         "--original", help="original date prioritized", action="store_true"
+    )
+    argsparser.add_argument(
+        "-o",
+        "--outputformat",
+        help="format of the returned date string (default: %%Y-%%m-%%d)",
+        type=str,
+        default="%Y-%m-%d",
     )
     argsparser.add_argument(
         "-min", "--mindate", help="earliest acceptable date (ISO 8601 YMD)", type=str
@@ -74,6 +83,9 @@ def process_args(args: argparse.Namespace) -> None:
     # verbosity
     if args.verbose:
         logging.basicConfig(level=logging.DEBUG)
+
+    if not is_valid_format(args.outputformat):
+        sys.exit(f"Invalid output format: {args.outputformat}\n")
 
     # input type
     if not args.inputfile:

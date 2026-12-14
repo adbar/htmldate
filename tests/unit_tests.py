@@ -1704,6 +1704,57 @@ def test_cli():
     assert f.getvalue() == "2016-07-12\n"
 
 
+def test_cli_outputformat():
+    "Test -o / --outputformat validation and formatting across CLI modes (#40)."
+    assert parse_args([]).outputformat == "%Y-%m-%d"
+
+    # --help must render cleanly with escaped percent signs
+    help_out = io.StringIO()
+    with redirect_stdout(help_out):
+        with pytest.raises(SystemExit) as help_exit:
+            parse_args(["--help"])
+    assert help_exit.value.code == 0
+    assert "default: %Y-%m-%d" in help_out.getvalue()
+
+    doc = BODY.format('<span class="entry-date">12. Juli 2016</span>')
+    assert cli_examine(doc, parse_args(["-o", "%Y/%m/%d"])) == "2016/07/12"
+    assert (
+        cli_examine(doc, parse_args(["--outputformat", "%d.%m.%Y"])) == "12.07.2016"
+    )
+
+    # stdin mode
+    stdout_buf = io.StringIO()
+    with patch("sys.stdin", io.StringIO(doc)):
+        with redirect_stdout(stdout_buf):
+            process_args(parse_args(["-o", "%d-%m-%Y"]))
+    assert stdout_buf.getvalue() == "12-07-2016\n"
+
+    # URL mode and batch file mode
+    with patch("htmldate.cli.fetch_url", return_value=doc):
+        stdout_buf = io.StringIO()
+        with redirect_stdout(stdout_buf):
+            process_args(parse_args(["-u", "https://example.org", "-o", "%Y/%m/%d"]))
+        assert stdout_buf.getvalue() == "2016/07/12\n"
+
+        stdout_buf = io.StringIO()
+        with redirect_stdout(stdout_buf):
+            process_args(
+                parse_args(
+                    ["-i", os.path.join(TEST_DIR, "testlist.txt"), "--outputformat", "%Y.%m.%d"]
+                )
+            )
+        assert stdout_buf.getvalue() == "https://httpbun.com/html\t2016.07.12\n"
+
+    # invalid format exits before fetching and returns None in cli_examine
+    bad_args = parse_args(["-u", "https://example.org", "-o", "invalid"])
+    assert cli_examine(doc, bad_args) is None
+    with patch("htmldate.cli.fetch_url") as mock_fetch:
+        with pytest.raises(SystemExit) as err:
+            process_args(bad_args)
+    assert err.value.code == "Invalid output format: invalid\n"
+    mock_fetch.assert_not_called()
+
+
 def test_download():
     "The only real download, other network paths are mocked."
     teststring = fetch_url("https://httpbun.com/html")
