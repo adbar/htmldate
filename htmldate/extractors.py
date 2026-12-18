@@ -137,7 +137,7 @@ CJK_YMD_PATTERN = re.compile(
 # any word from its start, MONTH_NUMBERS decides
 MONTH_WORD = r"(?<![^\W\d_])[^\W\d_]{3,}"
 LONG_TEXT_PATTERN = re.compile(
-    rf"""(?P<month>{MONTH_WORD})\s
+    rf"""(?P<month>{MONTH_WORD})\.?\s
 (?P<day>{DAY_RE})(?:st|nd|rd|th)?,? (?P<year>{YEAR_RE})|
 (?P<day2>{DAY_RE})(?:st|nd|rd|th|\.)? (?:of )?
 (?P<month2>{MONTH_WORD})[,.]? (?P<year2>{YEAR_RE})""".replace("\n", ""),
