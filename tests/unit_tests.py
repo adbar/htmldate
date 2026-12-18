@@ -901,6 +901,35 @@ def test_validate():
         assert (validate(day, earliest, latest) is day) is expected
 
 
+@pytest.mark.skipif(not hasattr(time, "tzset"), reason="needs time.tzset")
+def test_validate_local_timezone(monkeypatch):
+    """naive dates are compared with aware bounds independently of the local time zone"""
+    day = datetime.datetime(1991, 1, 2)
+    utc = datetime.timezone.utc
+    try:
+        for tz in ("America/New_York", "UTC", "Asia/Tokyo"):
+            monkeypatch.setenv("TZ", tz)
+            time.tzset()
+            for earliest, expected in (
+                (datetime.datetime(1991, 1, 1, 23, 0, tzinfo=utc), True),
+                (datetime.datetime(1991, 1, 2, 1, 2, tzinfo=utc), False),
+            ):
+                assert (validate(day, earliest, LATEST_POSSIBLE) is day) is expected, tz
+            # a naive bound such as the default max_date stays in local time
+            latest = datetime.datetime(1991, 1, 2, 23, 59, 59)
+            evening = datetime.datetime(1991, 1, 2, 23, 0).astimezone(utc)
+            assert (
+                validate(evening, datetime.datetime(1990, 1, 1), latest) is evening
+            ), tz
+            # mixed bounds: aware min_date, naive end-of-day max_date
+            night = datetime.datetime(1991, 1, 2, 20, 0)
+            aware_min = datetime.datetime(1990, 1, 1, tzinfo=utc)
+            assert validate(night, aware_min, latest) is night, tz
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+
+
 def test_try_date_expr():
     """test date extraction via external package"""
     assert try_date_expr(None, False, MIN_DATE, LATEST_POSSIBLE) is None

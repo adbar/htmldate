@@ -10,6 +10,7 @@
 - fix: a rejected year no longer hides an adjacent date in page text patterns ("/1987/10/09/2019-02-15")
 - fix: an impossible or out-of-range date such as "2018-13-27" no longer hides the other candidates in page text patterns
 - fix: a `min_date` in year 1 no longer raises a `ValueError`
+- fix: date bounds no longer depend on the machine's local time zone: a date without a time zone is read as UTC against a bound with one, and as local time against a bound without one
 - fix: a full date that is impossible ("31.02.2020") or after `max_date` is no longer read as the first day of its month in metadata and elements (still the case in the page text search)
 - fix: an out-of-range `data-utime` no longer hides valid dates in `abbr` elements
 - fix: dates without a day such as "2025-10" no longer take the day from today's date
