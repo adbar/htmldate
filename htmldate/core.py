@@ -297,6 +297,7 @@ def add_element_time(elem: HtmlElement, day: datetime, options: Extractor) -> da
 
 # where a date can start inside a line, after its label ("发布时间：", "Published")
 DATE_START = re.compile(r"\d")
+LAST_UPDATED_LABEL = re.compile(r"(?:date\s+)?last\s+updated\s*:?", re.I)
 
 
 def examine_headline_neighbours(
@@ -309,6 +310,16 @@ def examine_headline_neighbours(
     if not has_plausible_candidates(lines):
         return None
     for line in lines:
+        if not options.original and LAST_UPDATED_LABEL.fullmatch(
+            trim_text(line.text_content())
+        ):
+            sibling = line.getnext()
+            if isinstance(sibling, HtmlElement):
+                text = trim_text(sibling.text_content())
+                if MIN_SEGMENT_LEN < len(text) < MAX_SEGMENT_LEN:
+                    updated = try_date_expr_opts(text, options)
+                    if updated is not None:
+                        return updated
         day = examine_elements([line], options)
         if day is None:
             continue

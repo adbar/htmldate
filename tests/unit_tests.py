@@ -2079,6 +2079,17 @@ def test_headline_dateline_many_headlines():
     assert find_date(doc, extensive_search=False) == "2025-10-19"
 
 
+@pytest.mark.parametrize("label", ["Last updated:", "Date Last Updated"])
+def test_headline_update_label_on_separate_line(label):
+    doc = (
+        f"<html><body><main><h1>Privacy Policy</h1><p>{label}</p>"
+        "<p>June 5, 2026</p><p>Scope of this policy.</p></main></body></html>"
+    )
+    assert find_date(doc, extensive_search=False, max_date="2026-12-21") == "2026-06-05"
+    assert find_date(doc, extensive_search=False, original_date=True) is None
+    assert find_date(doc, extensive_search=False, max_date="2026-06-04") is None
+
+
 @pytest.mark.parametrize(
     "value,expected",
     [
