@@ -2183,3 +2183,25 @@ def test_pattern_search_timestamp_bounds(value, kwargs, expected):
             )
             == expected
         )
+
+
+def test_cli_source_url(tmp_path, capsys):
+    """Keep dates in the download URL for both single and batch input."""
+    first = "https://example.org/2022/08/17/story"
+    second = "https://example.org/2023/02/14/story"
+    urls = tmp_path / "urls.txt"
+    urls.write_text(f"{first}\n{second}\n", encoding="utf-8")
+    with patch("htmldate.cli.fetch_url", return_value=BODY.format("<p>Story</p>")):
+        process_args(parse_args(["-u", first]))
+        assert capsys.readouterr().out == "2022-08-17\n"
+        process_args(parse_args(["-i", str(urls)]))
+        assert capsys.readouterr().out == (
+            f"{first}\t2022-08-17\n{second}\t2023-02-14\n"
+        )
+        process_args(parse_args(["-u", first, "--mindate", "2023-01-01"]))
+        assert capsys.readouterr().out == ""
+
+    page = HEAD.format('<link rel="canonical" href="https://example.org/2021/04/08/"/>')
+    with patch("htmldate.cli.fetch_url", return_value=page):
+        process_args(parse_args(["-u", first]))
+        assert capsys.readouterr().out == "2021-04-08\n"
