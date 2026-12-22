@@ -391,7 +391,7 @@ def extract_url_date(
     testurl: str | None,
     options: Extractor,
 ) -> datetime | None:
-    """Extract the date out of an URL string complying with the Y-M-D format"""
+    """Extract the date out of a URL string complying with the Y-M-D format"""
     if testurl is not None:
         match = COMPLETE_URL.search(testurl)
         if match:

@@ -21,11 +21,12 @@ Here is how you can run the tests and code quality checks.
 Pull requests will only be accepted if the changes are tested
 and if there are no errors.
 
-1. Install the necessary packages with `pip install htmldate[dev]`
+1. Install the necessary packages from a clone of the repository with `pip install -e ".[dev]"`
 2. Run the tests and code quality tools:
-   - Tests with `pytest`
+   - Tests with `pytest`. Most tests run on saved pages, a few need a network connection
    - Type checking with `mypy` on the directory: `mypy htmldate/`
-   - Linting with `ruff check .` and formatting with `ruff format htmldate/`
+   - Linting with `ruff check .` and formatting with `ruff format htmldate tests`
+   - Benchmark with `cd tests && TZ=Europe/Berlin python eval_gate.py`. The F1-scores must not drop below the floors set in the script
 
 
 For further questions you can use [GitHub issues](https://github.com/adbar/htmldate/issues) or [E-Mail](https://adrien.barbaresi.eu/).

@@ -1,7 +1,5 @@
 # Sphinx configuration: https://www.sphinx-doc.org/en/master/usage/configuration.html
 
-import os
-
 import htmldate
 
 project = 'htmldate'
@@ -18,12 +16,11 @@ intersphinx_mapping = {
 exclude_patterns = ['_build']
 
 html_theme = 'shibuya'
+html_title = 'htmldate: find publication dates of web pages'
 html_logo = 'htmldate-logo.png'
 html_static_path = ['_static']
 html_css_files = ['accent.css']
-html_baseurl = os.environ.get(
-    'READTHEDOCS_CANONICAL_URL', 'https://htmldate.readthedocs.io/en/latest/'
-)
+html_baseurl = 'https://htmldate.readthedocs.io/en/latest/'
 html_theme_options = {
     'accent_color': 'amber',
     'github_url': 'https://github.com/adbar/htmldate',

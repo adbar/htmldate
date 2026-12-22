@@ -1,7 +1,9 @@
+:description: Options of htmldate's find_date function and command line: input types, fast and extensive modes, original date, output format, date bounds, errors and logging.
+
 Options
 =======
 
-All options are parameters of ``find_date``, most of them also exist on the command-line.
+All options are parameters of ``find_date``, most of them also exist on the command line.
 
 
 Overview
@@ -85,6 +87,8 @@ The download can also be done separately, with htmldate's own ``fetch_url`` func
     '2018-04-05' # may change
 
 
+.. _modes:
+
 Extensive and fast modes
 ------------------------
 
@@ -108,7 +112,11 @@ It also uses `dateparser <https://github.com/scrapinghub/dateparser>`_ and thus 
 Original date
 -------------
 
-Although the time delta between the original publication and the "last modified" statement is usually a matter of hours or days at most, it can be useful in some contexts to prioritize the original publication date during extraction:
+Pages often state both a publication date and an update date.
+By default, ``find_date`` prefers the update date.
+With ``original_date=True``, it prefers the original publication date.
+This preference applies within a source: extraction stops at the first source with a valid date, starting with the URL.
+For example:
 
 .. code-block:: python
 
@@ -117,6 +125,8 @@ Although the time delta between the original publication and the "last modified"
     >>> find_date('https://www.gov.uk/government/publications/open-standards-principles', original_date=True) # modified behavior
     '2013-04-09'
 
+
+.. _output-format:
 
 Output format
 -------------
@@ -154,7 +164,7 @@ By default, dates before 1995 and after the end of the current day are ignored.
     >>> find_date(htmldoc, min_date='1980-01-01')
     '1990-05-01'
 
-On the command-line, use ``--mindate`` and ``--maxdate`` with dates in ``YYYY-MM-DD`` format.
+On the command line, use ``--mindate`` and ``--maxdate`` with dates in ``YYYY-MM-DD`` format.
 
 
 URL
@@ -187,7 +197,7 @@ It raises a ``ValueError`` if a URL given as input cannot be downloaded, and a `
     ... except ValueError:
     ...     result = None  # download failed
 
-On the command-line, nothing is written to standard output if no date is found, errors go to standard error.
+On the command line, nothing is written to standard output if no date is found, errors go to standard error.
 If the URL given with ``-u`` cannot be downloaded, the exit status is 1.
 In batch mode, the result is written as ``None`` on the line of the URL, also for a failed download, and processing continues.
 
@@ -228,18 +238,3 @@ Use ``min_date`` and ``max_date`` to change the date range.
 .. automodule:: htmldate.settings
    :members:
    :undoc-members:
-
-
-Tests
------
-
-A series of HTML pages and patterns triggering different structural and content patterns is included for testing purposes.
-Most tests run on saved pages, a few of them need a network connection.
-From a clone of the repository:
-
-.. code-block:: bash
-
-    $ pip install -e ".[dev]"
-    $ pytest
-
-To run the evaluation, see the :doc:`evaluation page <evaluation>`.

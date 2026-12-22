@@ -669,7 +669,7 @@ def find_date(
         Provide a valid datetime format for the returned string
         (see datetime.strftime())
     :param url:
-        Provide an URL manually for pattern-searching in URL
+        Provide a URL manually for pattern-searching in URL
         (in some cases much faster), defaults to the canonical link if present
     :param verbose:
         Set verbosity level for debugging
@@ -681,7 +681,7 @@ def find_date(
         defaults to the end of the current day
     :param deferred_url_extractor:
         Use url extractor as backup only to prioritize full expressions,
-        e.g. of the type `%Y-%m-%d %H:%M:%S`
+        e.g. of the type ``%Y-%m-%d %H:%M:%S``
     :return: Returns a valid date expression as a string, or None
         (also for an invalid output format)
     :raises ValueError: if a URL given as input cannot be downloaded

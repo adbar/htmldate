@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article below."
+title: htmldate
+abstract: "Fast and robust publication dates from web pages, with Python and on the command line"
+authors:
+  - family-names: Barbaresi
+    given-names: Adrien
+    orcid: "https://orcid.org/0000-0002-8079-8694"
+doi: 10.5281/zenodo.3459599
+repository-code: "https://github.com/adbar/htmldate"
+url: "https://htmldate.readthedocs.io"
+license: Apache-2.0
+keywords:
+  - publication-date
+  - date-extraction
+  - metadata-extraction
+  - web-scraping
+preferred-citation:
+  type: article
+  title: "htmldate: A Python package to extract publication dates from web pages"
+  authors:
+    - family-names: Barbaresi
+      given-names: Adrien
+      orcid: "https://orcid.org/0000-0002-8079-8694"
+  journal: Journal of Open Source Software
+  volume: 5
+  issue: 51
+  start: 2439
+  year: 2020
+  doi: 10.21105/joss.02439
+  publisher:
+    name: The Open Journal

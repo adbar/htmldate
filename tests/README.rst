@@ -21,7 +21,7 @@ Date-annotated HTML pages
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
 - BBAW collection (multilingual with a focus on German): Adrien Barbaresi, Shiyang Chen, Lukas Kozmus.
-- Additional news pages (worldwide): `Data Culture Group <https://dataculturegroup.org>`_ at Northeastern University.
+- Additional news pages (worldwide): `Data Culture Group <https://dataculture.northeastern.edu/>`_ at Northeastern University.
 
 
 Reproducing the evaluation

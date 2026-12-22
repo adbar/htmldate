@@ -1772,6 +1772,18 @@ def test_deferred():
     assert find_date(htmlstring, deferred_url_extractor=False) == "2017-08-30"
 
 
+@pytest.mark.parametrize("original", [True, False])
+def test_header_before_body(original):
+    "A header date wins over a later update date in the body."
+    body = '<time class="updated" datetime="2022-05-06">x</time>'
+    assert find_date(BODY.format(body), original_date=original) == "2022-05-06"
+    doc = (
+        '<html><head><meta property="article:published_time" content="2021-03-15"/>'
+        f"</head><body>{body}</body></html>"
+    )
+    assert find_date(doc, original_date=original) == "2021-03-15"
+
+
 @pytest.mark.parametrize(
     "markup",
     [
