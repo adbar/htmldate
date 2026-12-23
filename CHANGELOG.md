@@ -13,6 +13,7 @@
 - fix: a full date that is impossible ("31.02.2020") or after `max_date` is no longer read as the first day of its month in metadata and elements (still the case in the page text search)
 - fix: an out-of-range `data-utime` no longer hides valid dates in `abbr` elements
 - fix: dates without a day such as "2025-10" no longer take the day from today's date
+- fix: French dates with "août" or "1er" are read
 - fix: control characters around a `script` or `style` element no longer raise a `ValueError` in fast mode
 - fix: nested elements such as `video > track` no longer stop the removal of unwanted elements
 - feature: Russian month names in text-based extraction (#156)

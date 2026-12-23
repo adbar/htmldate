@@ -1050,6 +1050,17 @@ def test_regex_parse():
     assert regex_parse("Salı, Mart 26, 2019") is not None
     assert regex_parse("36/14/2016") is None
     assert regex_parse("January 36 1998") is None
+    assert regex_parse("15 août 2017") == datetime.datetime(2017, 8, 15)
+    assert regex_parse("15 AOÛT 2017") == datetime.datetime(2017, 8, 15)
+    assert regex_parse("1er août 2017") == datetime.datetime(2017, 8, 1)
+    # in page elements
+    for date, expected in (
+        ("15 août 2017", "2017-08-15"),
+        ("1er juillet 2017", "2017-07-01"),
+    ):
+        doc = BODY.format(f'<p class="date">Publié le {date}</p>')
+        for extensive in (True, False):
+            assert find_date(doc, extensive_search=extensive) == expected, doc
     # leftmost match
     text = (
         "x" * 500 + " 2020 pixels, then 12. Oktober 2019 and March 3, 2021 " + "y" * 500
