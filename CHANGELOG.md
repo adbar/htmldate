@@ -17,6 +17,7 @@
 - fix: nested elements such as `video > track` no longer stop the removal of unwanted elements
 - feature: Russian month names in text-based extraction (#156)
 - fix: prefer JSON-LD dates over less reliable header fallbacks (#195)
+- fix: "Sep-05-2024" is read as 5 September, not as May 2024
 
 ## 1.11.0
 - performance: 2x faster extraction (#202)
