@@ -144,6 +144,11 @@ LONG_TEXT_PATTERN = re.compile(
     re.I,
 )
 
+# "Sep-05-2024" or "Sep 05/2024", which YM_PATTERN would read as May 2024
+MONTH_DAY_YEAR_PATTERN = re.compile(
+    rf"(?P<month>{MONTH_WORD})[\-/ ](?P<day>{DAY_RE})[\-/](?P<year>{YEAR_RE})(?!\d)"
+)
+
 COMPLETE_URL = re.compile(rf"\D({YEAR_RE})[/_-]({MONTH_RE})[/_-]({DAY_RE})(?:\D|$)")
 
 # optional ISO-8601 time-of-day and time zone suffix (e.g. "T08:37:00+05:30")
@@ -536,8 +541,19 @@ def _date_candidates(string: str) -> Iterator[datetime | None]:
         except ValueError:
             LOGGER.debug("CJK regex value error: %s", cjk_match[0])
 
-    # 5. Try the Y-M and M-Y patterns, not as a fallback for a full date
-    if not (match or cjk_match) and (match := YM_PATTERN.search(string)):
+    # 5. Try a month name followed by day and year
+    named = MONTH_DAY_YEAR_PATTERN.search(string)
+    month_number = named and MONTH_NUMBERS.get(_fold_month_name(named["month"]))
+    if named and month_number:
+        try:
+            yield datetime(int(named["year"]), month_number, int(named["day"]))
+        except ValueError:
+            LOGGER.debug("month name value error: %s", named[0])
+
+    # 6. Try the Y-M and M-Y patterns, not as a fallback for a full date
+    if not (match or cjk_match or month_number) and (
+        match := YM_PATTERN.search(string)
+    ):
         try:
             year = match.group("year") or match.group("year2")
             month = match.group("month") or match.group("month2")
@@ -545,7 +561,7 @@ def _date_candidates(string: str) -> Iterator[datetime | None]:
         except ValueError:
             LOGGER.debug("Y-M value error: %s", match[0])
 
-    # 6. Try the other regex pattern
+    # 7. Try the other regex pattern
     yield regex_parse(string)
 
 

@@ -1035,6 +1035,24 @@ def test_candidate_selection():
         assert search_page(text, OPTIONS) == datetime.datetime(2019, 2, 15)
 
 
+def test_month_name_day_year_with_hyphen():
+    """Month-day-year with hyphens is not read as month-year"""
+    for string, expected in (
+        ("Sep-05-2024", "2024-09-05"),
+        ("Dec-12-2023 10:15 PM", "2023-12-12"),
+        ("September-05-2024", "2024-09-05"),
+        ("Sep/05/2024", "2024-09-05"),
+        ("Posted: Mar-03-2024", "2024-03-03"),
+    ):
+        html_doc = f"<html><body><p>{string}</p></body></html>"
+        assert find_date(html_doc) == expected
+    # an impossible date is not cut down to a month
+    assert custom_parse("Feb-12-2024", OPTIONS.min, OPTIONS.max).day == 12
+    assert custom_parse("Feb-30-2024", OPTIONS.min, OPTIONS.max) is None
+    # an ordinary word before the numbers changes nothing
+    assert custom_parse("Issue 05-2024", OPTIONS.min, OPTIONS.max).month == 5
+
+
 def test_regex_parse():
     """test date extraction using rules and regular expressions"""
     assert regex_parse("3. Dezember 2008") is not None
