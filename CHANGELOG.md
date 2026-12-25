@@ -21,6 +21,7 @@
 - feature: Russian month names in text-based extraction (#156)
 - fix: prefer JSON-LD dates over less reliable header fallbacks (#195)
 - fix: modification dates in `<meta name=...>` elements are no longer ignored after a publication date (default `original_date=False`)
+- fix: "Sep-05-2024" is read as 5 September, not as May 2024
 
 ## 1.11.0
 - performance: 2x faster extraction (#202)
