@@ -488,6 +488,10 @@ def _date_candidates(string: str) -> Iterator[datetime | None]:
         candidate = None
         # a. '201709011234' not covered by dateparser, and regex too slow
         if string[4:8].isdigit():
+            # Keep the clock and offset of basic ISO timestamps before
+            # falling back to the date alone.
+            if string[8:9] in ("T", "t"):
+                yield parse_timestamp(string)
             try:
                 candidate = _parse_yyyymmdd(string)
             except ValueError:
