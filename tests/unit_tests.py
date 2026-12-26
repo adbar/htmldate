@@ -2056,6 +2056,25 @@ def test_headline_dateline_time(line):
         )
 
 
+@pytest.mark.parametrize(
+    "timestamp, expected",
+    [
+        ("20230726T142356+0200", "2023-07-26T14:23:56+0200"),
+        ("20230726T142356Z", "2023-07-26T14:23:56+0000"),
+    ],
+)
+def test_basic_iso_timestamp(timestamp, expected):
+    "An eight-digit date followed by a clock should not lose its time or offset."
+    doc = (
+        f'<html><head><meta property="article:published_time" content="{timestamp}">'
+        "</head><body></body></html>"
+    )
+    assert (
+        find_date(doc, outputformat="%Y-%m-%dT%H:%M:%S%z", original_date=True)
+        == expected
+    )
+
+
 def test_headline_dateline_after_timestamps():
     "A full timestamp elsewhere on the page wins over the date-only line next to the headline."
     doc = (
