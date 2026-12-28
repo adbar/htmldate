@@ -17,6 +17,7 @@
 - fix: nested elements such as `video > track` no longer stop the removal of unwanted elements
 - feature: Russian month names in text-based extraction (#156)
 - fix: prefer JSON-LD dates over less reliable header fallbacks (#195)
+- fix: dates with a 2-digit year and a month name written with vowel signs (Hindi, Bengali, Thai…) are read again ("15 अगस्त 24")
 
 ## 1.11.0
 - performance: 2x faster extraction (#202)

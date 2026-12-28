@@ -11,6 +11,7 @@ from datetime import date, datetime, time
 from functools import lru_cache
 from itertools import islice
 from typing import TYPE_CHECKING
+from unicodedata import category, combining, normalize
 
 from dateutil.parser import parse as dateutil_parse
 
@@ -314,8 +315,6 @@ MONTH_NUMBERS = {
 TEXT_DATE_PATTERN = re.compile(r"[.:,_/ -]")
 YEAR_TOKEN = re.compile(r"(?<!\d)\d{4}(?!\d)")
 DAY_TOKEN = re.compile(r"(?<!\d)\d{1,2}(?!\d)")
-# shorter entries ("de", "I") are common words
-WORD = re.compile(r"[^\W\d_]{3,}")
 MONTH_KEYS = (
     "january",
     "february",
@@ -332,17 +331,36 @@ MONTH_KEYS = (
 )
 
 
+def _words(string: str) -> list[str]:
+    "Split into words, keeping the vowel signs which are not part of \\w."
+    return "".join(c if category(c)[0] in "LM" else " " for c in string).split()
+
+
+def _month_key(word: str) -> str:
+    """Decompose and drop the optional Indic nukta ("फ़रवरी", "फरवरी"), combining class 7.
+    dateparser drops more marks, but "জুন" (June) would become "জন" (people)."""
+    decomposed = normalize("NFD", _fold_month_name(word))
+    return "".join(c for c in decomposed if combining(c) != 7)
+
+
+def _is_month_word(word: str, key: str) -> bool:
+    'Shorter entries ("de", "I") are common words, except for May in Indic scripts.'
+    return _words(word) == [word] and (
+        len(word) > 2 or (key == "may" and "\u0900" <= word[0] <= "\u109f")
+    )
+
+
 @lru_cache(maxsize=None)
 def month_words() -> frozenset[str]:
     "Month names in all dateparser locales, plus MONTH_NUMBERS keys."
     from dateparser.languages.loader import default_loader
 
-    return frozenset(MONTH_NUMBERS) | frozenset(
-        _fold_month_name(word)
+    return frozenset(map(_month_key, MONTH_NUMBERS)) | frozenset(
+        _month_key(word)
         for locale in default_loader.get_locales()
         for key in MONTH_KEYS
         for word in locale.info.get(key, [])
-        if WORD.fullmatch(word)
+        if _is_month_word(word, key)
     )
 
 
@@ -351,7 +369,7 @@ def has_date_cue(string: str, min_date: datetime, max_date: datetime) -> bool:
     match = YEAR_TOKEN.search(string)
     if match is not None:
         return min_date.year <= int(match[0]) <= max_date.year
-    return any(_fold_month_name(word) in month_words() for word in WORD.findall(string))
+    return any(_month_key(word) in month_words() for word in _words(string))
 
 
 DISCARD_PATTERNS = re.compile(
