@@ -137,7 +137,7 @@ CJK_YMD_PATTERN = re.compile(
 # any word from its start, MONTH_NUMBERS decides
 MONTH_WORD = r"(?<![^\W\d_])[^\W\d_]{3,}"
 LONG_TEXT_PATTERN = re.compile(
-    rf"""(?P<month>{MONTH_WORD})\s
+    rf"""(?P<month>{MONTH_WORD})\.?\s
 (?P<day>{DAY_RE})(?:st|nd|rd|th)?,? (?P<year>{YEAR_RE})|
 (?P<day2>{DAY_RE})(?:st|nd|rd|th|er|\.)? (?:of )?
 (?P<month2>{MONTH_WORD})[,.]? (?P<year2>{YEAR_RE})""".replace("\n", ""),
@@ -165,6 +165,7 @@ MONTHS = [
         "january",
         "januari",
         "janvier",
+        "janv",
         "ocak",
         "oca",
         "stycznia",
@@ -179,6 +180,7 @@ MONTHS = [
         "february",
         "februari",
         "février",
+        "févr",
         "şubat",
         "şub",
         "lutego",
@@ -203,6 +205,7 @@ MONTHS = [
         "apr",
         "april",
         "avril",
+        "avr",
         "nisan",
         "nis",
         "kwietnia",
@@ -228,6 +231,7 @@ MONTHS = [
         "juli",
         "july",
         "juillet",
+        "juil",
         "temmuz",
         "tem",
         "lipca",
@@ -252,6 +256,7 @@ MONTHS = [
         "sep",
         "september",
         "septembre",
+        "sept",
         "eylül",
         "eyl",
         "września",
@@ -292,6 +297,7 @@ MONTHS = [
         "december",
         "desember",
         "décembre",
+        "déc",
         "aralık",
         "ara",
         "grudnia",

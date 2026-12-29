@@ -958,7 +958,7 @@ def test_validate_local_timezone(monkeypatch):
 def test_try_date_expr():
     """test date extraction via external package"""
     assert try_date_expr(None, False, MIN_DATE, LATEST_POSSIBLE) is None
-    assert parse("Fri, Sept 1, 2017", extensive=False) is None
+    assert parse("Fri, Sept 1, 2017", extensive=False) == "2017-09-01"
     for string in (
         "Friday, September 01, 2017",
         "Fr, 1 Sep 2017 16:27:51 MESZ",
@@ -1089,6 +1089,15 @@ def test_candidate_selection():
         assert search_page(text, OPTIONS) == datetime.datetime(2019, 2, 15)
 
 
+def test_abbreviated_month_with_period():
+    """AP-style "Jan. 30, 2024" in running text is not reduced to the year"""
+    for html_doc in (
+        "<html><body><p>Some article text here. Jan. 30, 2024 more text follows here.</p></body></html>",
+        "<html><head><title>News - Jan. 30, 2024</title></head><body></body></html>",
+    ):
+        assert find_date(html_doc, extensive_search=True) == "2024-01-30"
+
+
 def test_regex_parse():
     """test date extraction using rules and regular expressions"""
     assert regex_parse("3. Dezember 2008") is not None
@@ -1101,6 +1110,10 @@ def test_regex_parse():
     assert regex_parse("March 26, 2019") is not None
     assert regex_parse("3rd Tuesday in March") is None
     assert regex_parse("Mart 26, 2019") is not None
+    assert regex_parse("Jan. 30, 2024") == datetime.datetime(2024, 1, 30)
+    assert regex_parse("Dec. 5th, 2023") == datetime.datetime(2023, 12, 5)
+    assert regex_parse("Sept. 30, 2024") == datetime.datetime(2024, 9, 30)
+    assert regex_parse("12 déc. 2024") == datetime.datetime(2024, 12, 12)
     assert regex_parse("Salı, Mart 26, 2019") is not None
     assert regex_parse("36/14/2016") is None
     assert regex_parse("January 36 1998") is None
