@@ -6,7 +6,7 @@ Filters for date parsing and date validators.
 import logging
 
 from collections.abc import Iterable
-from datetime import datetime
+from datetime import datetime, timezone
 from functools import lru_cache
 
 from .settings import MIN_DATE
@@ -22,18 +22,29 @@ def validate(
     "Return the date if it falls within the time boundaries."
     if dateobject is None or not earliest.year <= dateobject.year <= latest.year:
         return None
-    try:
-        valid = earliest.timestamp() <= dateobject.timestamp() <= latest.timestamp()
-    # no timestamps for naive dates before 1970 (Windows) or in year 1
-    except (OSError, ValueError):
-        valid = (
-            earliest.replace(tzinfo=None)
-            <= dateobject.replace(tzinfo=None)
-            <= latest.replace(tzinfo=None)
-        )
+    valid = _in_bound(dateobject, earliest, True) and _in_bound(
+        dateobject, latest, False
+    )
     if not valid:
         LOGGER.debug("date not valid: %s", dateobject)
     return dateobject if valid else None
+
+
+def _in_bound(dateobject: datetime, bound: datetime, lower: bool) -> bool:
+    """Compare a date with one bound. A naive date is read as UTC against an
+    aware bound, a naive bound keeps its local reading."""
+    if dateobject.tzinfo is None and bound.tzinfo is not None:
+        dateobject = dateobject.replace(tzinfo=timezone.utc)
+    try:
+        value, limit = dateobject.timestamp(), bound.timestamp()
+        return limit <= value if lower else value <= limit
+    # no timestamps for naive dates before 1970 (Windows) or in year 1
+    except (OSError, ValueError):
+        naive_value, naive_limit = (
+            dateobject.replace(tzinfo=None),
+            bound.replace(tzinfo=None),
+        )
+        return naive_limit <= naive_value if lower else naive_value <= naive_limit
 
 
 def validate_ymd(
