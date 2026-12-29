@@ -1320,11 +1320,25 @@ def test_external_parser_gate():
         ("05 Mar 19", "2019-03-05"),
         ("05 marzo 19", "2019-03-05"),
         ("12 мая 19", "2019-05-12"),
+        # vowel signs are combining marks, not matched by \w
+        ("15 अगस्त 24", "2024-08-15"),
+        ("१५ अगस्त २४", "2024-08-15"),
+        ("15 मई 24", "2024-05-15"),
+        # with and without the nukta
+        ("15 फ़रवरी 24", "2024-02-15"),
+        ("15 फरवरी 24", "2024-02-15"),
+        ("15 আগস্ট 24", "2024-08-15"),
+        ("১৫ আগস্ট ২৪", "2024-08-15"),
+        ("১৫ মে ২৪", "2024-05-15"),
+        ("15 สิงหาคม 24", "2024-08-15"),
     ):
         assert (
             find_date(doc.format(f'<p class="date">{text}</p>'), extensive_search=True)
             == expected
         ), text
+    # no month: "people" in Bengali (close to June) and Kannada (also short for January)
+    for text in ("১৫ জন ২৪ টাকা", "15 ಜನ 24"):
+        assert find_date(doc.format(f'<p class="date">{text}</p>')) is None, text
     # year range follows min_date
     assert (
         find_date(
