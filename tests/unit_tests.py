@@ -2107,6 +2107,20 @@ def test_json_ld_whole_date_value(value, expected):
         assert find_date(doc, original_date=original) == "2019-12-30"
 
 
+@pytest.mark.parametrize("separator", [" : ", ":  ", "\t:\r\n    "])
+def test_json_ld_date_separator(separator):
+    "JSON whitespace on either side of the colon does not change the dates."
+    doc = (
+        '<html><head><script type="application/ld+json">'
+        '{"@type":"NewsArticle",'
+        f'"datePublished"{separator}"2019-12-30",'
+        f'"dateModified"{separator}"2020-01-02"}}'
+        "</script></head><body></body></html>"
+    )
+    assert find_date(doc, original_date=True, extensive_search=False) == "2019-12-30"
+    assert find_date(doc, original_date=False, extensive_search=False) == "2020-01-02"
+
+
 def test_json_ld_unclosed_date_value():
     "A JSON-LD date value without its closing quote is still read, its long rest is not parsed."
     rest = "lorem ipsum dolor sit amet " * 4000
