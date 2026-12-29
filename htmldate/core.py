@@ -365,6 +365,8 @@ def examine_header_dates(
     headerdate, reserve = None, None
     # a date without time of day waits for a timestamp of the same day
     dateonly = None
+    # by default, a publication date yields to a later modification date
+    published = None
     tryfunc = partial(try_date_expr_opts, options=options)
     # loop through all meta elements
     for elem in tree.iterfind(".//meta"):
@@ -381,9 +383,21 @@ def examine_header_dates(
             # date
             elif attribute in DATE_ATTRIBUTES:
                 LOGGER.debug("examining meta name: %s", logstring(elem))
-                headerdate = tryfunc(content)
+                attempt = tryfunc(content)
+                if options.original:
+                    headerdate = attempt
+                elif attempt is not None and (
+                    published is None
+                    or (
+                        not has_time(published)
+                        and same_day_with_time(attempt, published)
+                    )
+                ):
+                    published = attempt
             # modified
-            elif attribute in NAME_MODIFIED:
+            elif attribute in NAME_MODIFIED or (
+                not options.original and attribute in PROPERTY_MODIFIED
+            ):
                 LOGGER.debug("examining meta name: %s", logstring(elem))
                 if not options.original:
                     headerdate = tryfunc(content)
@@ -453,7 +467,7 @@ def examine_header_dates(
             else:
                 headerdate = None
     # return values
-    return headerdate or dateonly, reserve
+    return pick((headerdate or dateonly, published), options), reserve
 
 
 def examine_abbr_elements(

@@ -580,6 +580,31 @@ def test_exact_date():
         assert find_date(doc, original_date=True) == original, doc
         assert find_date(doc, original_date=False) == updated, doc
 
+    # publication and modification dates in meta elements with a name attribute
+    published = '<meta name="article:published_time" content="2017-01-01"/>'
+    for name in (
+        "article:modified_time",
+        "og:updated_time",
+        "lastmodified",
+        "dcterms.modified",
+    ):
+        modified = f'<meta name="{name}" content="2019-02-02"/>'
+        for metas in (published + modified, modified + published):
+            doc = HEAD.format(metas)
+            assert find_date(doc, original_date=True) == "2017-01-01", doc
+            assert find_date(doc, original_date=False) == "2019-02-02", doc
+    # a modification date before the publication date changes nothing
+    doc = HEAD.format(
+        published + '<meta name="dcterms.modified" content="2016-12-31"/>'
+    )
+    assert find_date(doc, original_date=False) == "2017-01-01"
+    # a timestamp of the same day completes the publication date
+    doc = HEAD.format(
+        '<meta name="date" content="2017-01-01"/>'
+        '<meta name="article:published_time" content="2017-01-01T10:00"/>'
+    )
+    assert find_date(doc, outputformat="%Y-%m-%d %H:%M") == "2017-01-01 10:00"
+
     # other settings
     for doc, kwargs, expected in (
         (
