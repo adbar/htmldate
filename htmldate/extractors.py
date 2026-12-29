@@ -139,7 +139,7 @@ MONTH_WORD = r"(?<![^\W\d_])[^\W\d_]{3,}"
 LONG_TEXT_PATTERN = re.compile(
     rf"""(?P<month>{MONTH_WORD})\.?\s
 (?P<day>{DAY_RE})(?:st|nd|rd|th)?,? (?P<year>{YEAR_RE})|
-(?P<day2>{DAY_RE})(?:st|nd|rd|th|\.)? (?:of )?
+(?P<day2>{DAY_RE})(?:st|nd|rd|th|er|\.)? (?:of )?
 (?P<month2>{MONTH_WORD})[,.]? (?P<year2>{YEAR_RE})""".replace("\n", ""),
     re.I,
 )
@@ -152,8 +152,9 @@ TIME_TZ_RE = r"[T ][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:?[0-
 YMD_TIME_RE = rf"({YEAR_RE}-{MONTH_RE}-{DAY_RE})({TIME_TZ_RE})"
 
 # groups: date, ISO time of day if any, rest of the string value
-JSON_MODIFIED = re.compile(rf'"dateModified": ?"{YMD_TIME_RE}?([^"]*)', re.I)
-JSON_PUBLISHED = re.compile(rf'"datePublished": ?"{YMD_TIME_RE}?([^"]*)', re.I)
+JSON_DATE_VALUE = rf'[ \t\r\n]*:[ \t\r\n]*"{YMD_TIME_RE}?([^"]*)'
+JSON_MODIFIED = re.compile(rf'"dateModified"{JSON_DATE_VALUE}', re.I)
+JSON_PUBLISHED = re.compile(rf'"datePublished"{JSON_DATE_VALUE}', re.I)
 
 # English, French, German, Indonesian, Polish, Russian and Turkish month names
 MONTHS = [
@@ -241,6 +242,7 @@ MONTHS = [
         "ağustos",
         "ağu",
         "aout",
+        "août",
         "sierpnia",
         "sierpień",
         "август",

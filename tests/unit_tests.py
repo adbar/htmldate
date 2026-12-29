@@ -580,6 +580,31 @@ def test_exact_date():
         assert find_date(doc, original_date=True) == original, doc
         assert find_date(doc, original_date=False) == updated, doc
 
+    # publication and modification dates in meta elements with a name attribute
+    published = '<meta name="article:published_time" content="2017-01-01"/>'
+    for name in (
+        "article:modified_time",
+        "og:updated_time",
+        "lastmodified",
+        "dcterms.modified",
+    ):
+        modified = f'<meta name="{name}" content="2019-02-02"/>'
+        for metas in (published + modified, modified + published):
+            doc = HEAD.format(metas)
+            assert find_date(doc, original_date=True) == "2017-01-01", doc
+            assert find_date(doc, original_date=False) == "2019-02-02", doc
+    # a modification date before the publication date changes nothing
+    doc = HEAD.format(
+        published + '<meta name="dcterms.modified" content="2016-12-31"/>'
+    )
+    assert find_date(doc, original_date=False) == "2017-01-01"
+    # a timestamp of the same day completes the publication date
+    doc = HEAD.format(
+        '<meta name="date" content="2017-01-01"/>'
+        '<meta name="article:published_time" content="2017-01-01T10:00"/>'
+    )
+    assert find_date(doc, outputformat="%Y-%m-%d %H:%M") == "2017-01-01 10:00"
+
     # other settings
     for doc, kwargs, expected in (
         (
@@ -674,7 +699,7 @@ def test_exact_date():
         )
 
     # a shortcut <time> beats an older plain <time> (not min-folded)
-    for attr in ('pubdate="pubdate"', 'class="entry-time"'):
+    for attr in ('pubdate="pubdate"', "pubdate", 'class="entry-time"'):
         htmldoc = BODY.format(
             f'<time datetime="2016-05-05" {attr}></time><time datetime="2010-01-01"></time>'
         )
@@ -901,6 +926,35 @@ def test_validate():
         assert (validate(day, earliest, latest) is day) is expected
 
 
+@pytest.mark.skipif(not hasattr(time, "tzset"), reason="needs time.tzset")
+def test_validate_local_timezone(monkeypatch):
+    """naive dates are compared with aware bounds independently of the local time zone"""
+    day = datetime.datetime(1991, 1, 2)
+    utc = datetime.timezone.utc
+    try:
+        for tz in ("America/New_York", "UTC", "Asia/Tokyo"):
+            monkeypatch.setenv("TZ", tz)
+            time.tzset()
+            for earliest, expected in (
+                (datetime.datetime(1991, 1, 1, 23, 0, tzinfo=utc), True),
+                (datetime.datetime(1991, 1, 2, 1, 2, tzinfo=utc), False),
+            ):
+                assert (validate(day, earliest, LATEST_POSSIBLE) is day) is expected, tz
+            # a naive bound such as the default max_date stays in local time
+            latest = datetime.datetime(1991, 1, 2, 23, 59, 59)
+            evening = datetime.datetime(1991, 1, 2, 23, 0).astimezone(utc)
+            assert (
+                validate(evening, datetime.datetime(1990, 1, 1), latest) is evening
+            ), tz
+            # mixed bounds: aware min_date, naive end-of-day max_date
+            night = datetime.datetime(1991, 1, 2, 20, 0)
+            aware_min = datetime.datetime(1990, 1, 1, tzinfo=utc)
+            assert validate(night, aware_min, latest) is night, tz
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+
+
 def test_try_date_expr():
     """test date extraction via external package"""
     assert try_date_expr(None, False, MIN_DATE, LATEST_POSSIBLE) is None
@@ -1061,6 +1115,17 @@ def test_regex_parse():
     assert regex_parse("Salı, Mart 26, 2019") is not None
     assert regex_parse("36/14/2016") is None
     assert regex_parse("January 36 1998") is None
+    assert regex_parse("15 août 2017") == datetime.datetime(2017, 8, 15)
+    assert regex_parse("15 AOÛT 2017") == datetime.datetime(2017, 8, 15)
+    assert regex_parse("1er août 2017") == datetime.datetime(2017, 8, 1)
+    # in page elements
+    for date, expected in (
+        ("15 août 2017", "2017-08-15"),
+        ("1er juillet 2017", "2017-07-01"),
+    ):
+        doc = BODY.format(f'<p class="date">Publié le {date}</p>')
+        for extensive in (True, False):
+            assert find_date(doc, extensive_search=extensive) == expected, doc
     # leftmost match
     text = (
         "x" * 500 + " 2020 pixels, then 12. Oktober 2019 and March 3, 2021 " + "y" * 500
@@ -2116,6 +2181,20 @@ def test_json_ld_whole_date_value(value, expected):
             == expected
         )
         assert find_date(doc, original_date=original) == "2019-12-30"
+
+
+@pytest.mark.parametrize("separator", [" : ", ":  ", "\t:\r\n    "])
+def test_json_ld_date_separator(separator):
+    "JSON whitespace on either side of the colon does not change the dates."
+    doc = (
+        '<html><head><script type="application/ld+json">'
+        '{"@type":"NewsArticle",'
+        f'"datePublished"{separator}"2019-12-30",'
+        f'"dateModified"{separator}"2020-01-02"}}'
+        "</script></head><body></body></html>"
+    )
+    assert find_date(doc, original_date=True, extensive_search=False) == "2019-12-30"
+    assert find_date(doc, original_date=False, extensive_search=False) == "2020-01-02"
 
 
 def test_json_ld_unclosed_date_value():
