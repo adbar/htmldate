@@ -39,7 +39,7 @@ HTML_PARSER = HTMLParser(
     collect_ids=False, default_doctype=False, encoding="utf-8", remove_pis=True
 )
 
-DOCTYPE_TAG = re.compile("^< ?! ?DOCTYPE.+?/ ?>", re.I)
+DOCTYPE_TAG = re.compile("^< ?! ?DOCTYPE[^>]+?/ ?>", re.I)
 FAULTY_HTML = re.compile(r"(<html.*?)\s*/>", re.I)
 # a cut inside a date or time token, followed by a digit, e.g. "1|5", "7-|1" or "5|.0"
 TOKEN_CHARS = re.compile(r"(?:[^\W_]|[./:-])[./:-]?\d")
