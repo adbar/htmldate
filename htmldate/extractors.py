@@ -551,13 +551,41 @@ def _date_candidates(string: str) -> Iterator[datetime | None]:
     yield regex_parse(string)
 
 
+def _with_clock(candidate: datetime | None, string: str) -> datetime | None:
+    """Keep the clock and offset of a whole-string timestamp.
+
+    The date patterns above read the calendar date only, so a value such as
+    "Tue, 05 Mar 2024 10:20:30 GMT" would otherwise lose its time of day.
+    Only the clock is borrowed: the candidate keeps its own calendar date,
+    which the patterns may have read day-first where dateutil reads
+    month-first.
+    """
+    if (
+        candidate is None
+        or candidate.tzinfo is not None
+        or candidate.time() != time.min
+        or ":" not in string
+    ):
+        return candidate
+    parsed = parse_timestamp(string)
+    if parsed is None or (parsed.tzinfo is None and parsed.time() == time.min):
+        return candidate
+    return candidate.replace(
+        hour=parsed.hour,
+        minute=parsed.minute,
+        second=parsed.second,
+        microsecond=parsed.microsecond,
+        tzinfo=parsed.tzinfo,
+    )
+
+
 def custom_parse(
     string: str, min_date: datetime, max_date: datetime
 ) -> datetime | None:
     """Try to bypass the slow dateparser"""
     LOGGER.debug("custom parse test: %s", string)
     for candidate in _date_candidates(string):
-        result = validate(candidate, min_date, max_date)
+        result = validate(_with_clock(candidate, string), min_date, max_date)
         if result is not None:
             return result
     return None
