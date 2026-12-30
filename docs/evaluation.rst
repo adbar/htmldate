@@ -1,3 +1,5 @@
+:description: Benchmark of htmldate against other Python date extraction packages on 1000 web pages: precision, recall, accuracy, F-score and speed.
+
 Evaluation
 ==========
 
@@ -15,7 +17,7 @@ Alternatives
 There are comparable software solutions in Python, the following date extraction packages are open-source and work out-of-the-box:
 
 - `articleDateExtractor <https://github.com/Webhose/article-date-extractor>`_ detects, extracts and normalizes the publication date of an online article or blog post,
-- `date_guesser <https://github.com/mitmedialab/date_guesser>`_ extracts publication dates from web pages along with an accuracy measure (not used here),
+- `date_guesser <https://github.com/mediacloud/date_guesser>`_ extracts publication dates from web pages along with an accuracy measure (not used here),
 - `goose3 <https://github.com/goose3/goose3>`_ can extract information for embedded content,
 - `htmldate <https://github.com/adbar/htmldate>`_ is the software package described here, it is designed to extract original and updated publication dates of web pages,
 - `newspaper4k <https://github.com/AndyTheFactory/newspaper4k>`_ (the maintained successor of newspaper3k) is mostly geared towards newspaper texts,
@@ -77,11 +79,11 @@ news-please 1.5.35              0.801     0.768     0.645     0.784     34x
 =============================== ========= ========= ========= ========= =======
 
 
-Additional data for new pages in English collected by the `Data Culture Group <https://dataculturegroup.org>`_ at Northeastern University.
+Additional data for new pages in English collected by the `Data Culture Group <https://dataculture.northeastern.edu/>`_ at Northeastern University.
 
 The discussion below refers to the most recent run (top table), measured against a reviewed version of the publication-date labels.
 
-Precision describes if the dates given as output are correct: *goose3* fares well precision-wise but it fails to extract dates in a large majority of cases (poor recall). The difference in accuracy between *date_guesser* and *newspaper* is consistent with tests described on the `website of the former <https://github.com/mitmedialab/date_guesser>`_.
+Precision describes if the dates given as output are correct: *goose3* fares well precision-wise but it fails to extract dates in a large majority of cases (poor recall). The difference in accuracy between *date_guesser* and *newspaper* is consistent with tests described on the `website of the former <https://github.com/mediacloud/date_guesser>`_.
 
 It turns out that *htmldate* performs better than the other solutions overall. It is also noticeably faster than the strictly comparable packages (*articleDateExtractor* and most certainly *date_guesser*). Despite being measured on a sample, **the higher accuracy and faster processing time are highly significant**. Especially for smaller news outlets, websites and blogs, as well as pages written in languages other than English (in this case mostly but not exclusively German), *htmldate* greatly extends date extraction coverage without sacrificing precision.
 

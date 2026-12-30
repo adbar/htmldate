@@ -1,5 +1,6 @@
 """
-Htmldate extracts original and updated publication dates from URLs and web pages.
+Fast and robust publication dates from web pages,
+with Python and on the command line.
 """
 
 # meta

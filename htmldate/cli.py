@@ -70,7 +70,7 @@ def parse_args(args: list[str]) -> argparse.Namespace:
 
 
 def process_args(args: argparse.Namespace) -> None:
-    """Process the arguments passed on the command-line."""
+    """Process the arguments passed on the command line."""
     # verbosity
     if args.verbose:
         logging.basicConfig(level=logging.DEBUG)
