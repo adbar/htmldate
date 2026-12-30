@@ -18,6 +18,7 @@
 - fix: control characters around a `script` or `style` element no longer raise a `ValueError` in fast mode
 - fix: nested elements such as `video > track` no longer stop the removal of unwanted elements
 - fix: `<time pubdate>` written as a bare boolean attribute is read as the publication date, as `pubdate="pubdate"` is
+- fix: a doctype on the same line as the metadata no longer removes the elements after it
 - feature: Russian month names in text-based extraction (#156)
 - fix: prefer JSON-LD dates over less reliable header fallbacks (#195)
 - fix: modification dates in `<meta name=...>` elements are no longer ignored after a publication date (default `original_date=False`)

@@ -111,6 +111,16 @@ def test_input():
     beginning = htmlstring[:50].lower()
     assert repair_faulty_html(htmlstring, beginning) == "\n<html></html>"
 
+    # a valid doctype on the same line as other self-closing tags
+    htmlstring = (
+        '<!DOCTYPE html><html><head><meta charset="utf-8"/>'
+        '<meta property="article:published_time" content="2020-05-05"/>'
+        "</head><body><p>Text</p></body></html>"
+    )
+    beginning = htmlstring[:50].lower()
+    assert repair_faulty_html(htmlstring, beginning) == htmlstring + "\n"
+    assert find_date(htmlstring.replace('<meta charset="utf-8"/>', "")) == "2020-05-05"
+
     htmlstring = "<html>\n</html>"
     beginning = htmlstring[:50].lower()
     assert repair_faulty_html(htmlstring, beginning) == htmlstring
