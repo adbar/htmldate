@@ -1107,10 +1107,14 @@ def test_regex_parse():
     assert regex_parse("15 août 2017") == datetime.datetime(2017, 8, 15)
     assert regex_parse("15 AOÛT 2017") == datetime.datetime(2017, 8, 15)
     assert regex_parse("1er août 2017") == datetime.datetime(2017, 8, 1)
+    assert regex_parse("12 fevrier 2026") == datetime.datetime(2026, 2, 12)
+    assert regex_parse("5 decembre 2025") == datetime.datetime(2025, 12, 5)
     # in page elements
     for date, expected in (
         ("15 août 2017", "2017-08-15"),
         ("1er juillet 2017", "2017-07-01"),
+        ("12 fevrier 2026", "2026-02-12"),
+        ("5 decembre 2025", "2025-12-05"),
     ):
         doc = BODY.format(f'<p class="date">Publié le {date}</p>')
         for extensive in (True, False):
@@ -1286,8 +1290,8 @@ def test_month_names_match_dateparser():
     assert len(MONTH_NUMBERS) == sum(map(len, MONTHS))
     # regex_parse caps glued words at 12 letters
     assert max(map(len, MONTH_NUMBERS)) <= 12
-    # unaccented "aout" is absent from dateparser's French data
-    assert set(MONTH_NUMBERS) - set(known) <= {"aout"}
+    # unaccented French names are absent from dateparser's French data
+    assert set(MONTH_NUMBERS) - set(known) <= {"aout", "decembre", "fevrier"}
     assert not {k: v for k, v in MONTH_NUMBERS.items() if known.get(k, v) != v}
 
 

@@ -15,6 +15,7 @@
 - fix: an out-of-range `data-utime` no longer hides valid dates in `abbr` elements
 - fix: dates without a day such as "2025-10" no longer take the day from today's date
 - fix: French dates with "août" or "1er" are read
+- fix: French month names written without accents ("fevrier", "decembre") are read, as "aout" already was
 - fix: control characters around a `script` or `style` element no longer raise a `ValueError` in fast mode
 - fix: nested elements such as `video > track` no longer stop the removal of unwanted elements
 - fix: `<time pubdate>` written as a bare boolean attribute is read as the publication date, as `pubdate="pubdate"` is
