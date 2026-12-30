@@ -2172,6 +2172,28 @@ def test_json_ld_whole_date_value(value, expected):
         assert find_date(doc, original_date=original) == "2019-12-30"
 
 
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        # RFC 2822, as in HTTP Last-Modified headers
+        ("Tue, 05 Mar 2024 10:20:30 GMT", "2024-03-05T10:20:30+0000"),
+        ("Tue, 05 Mar 2024 10:20:30 +0100", "2024-03-05T10:20:30+0100"),
+        ("05 Mar 2024 10:20:30 +0100", "2024-03-05T10:20:30+0100"),
+        ("March 5, 2024 10:20:30", "2024-03-05T10:20:30"),
+        ("5 March 2024 10:20:30", "2024-03-05T10:20:30"),
+        # the calendar date stays day-first, only the clock is borrowed
+        ("05/03/2024 10:20:30", "2024-03-05T10:20:30"),
+        # a date without a clock is unchanged
+        ("5 March 2024", "2024-03-05T00:00:00"),
+    ],
+)
+def test_meta_month_name_timestamp(value, expected):
+    "A month-name meta date keeps its clock and offset, like an ISO date."
+    doc = f'<html><head><meta name="date" content="{value}"></head><body></body></html>'
+    assert find_date(doc, outputformat="%Y-%m-%dT%H:%M:%S%z") == expected
+    assert find_date(doc) == "2024-03-05"
+
+
 @pytest.mark.parametrize("separator", [" : ", ":  ", "\t:\r\n    "])
 def test_json_ld_date_separator(separator):
     "JSON whitespace on either side of the colon does not change the dates."
