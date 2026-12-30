@@ -12,19 +12,22 @@ from lxml.html import HtmlElement
 
 from . import __version__
 from .core import find_date
-from .utils import fetch_url, is_wrong_document
+from .extractors import extract_url_date
+from .utils import Extractor, fetch_url, is_wrong_document
+from .validators import get_max_date, get_min_date
 
 
 def cli_examine(
     htmlstring: str | HtmlElement | None,
     args: argparse.Namespace,
+    url: str | None = None,
 ) -> str | None:
     """Generic safeguards and triggers"""
     # safety check
     if htmlstring is None or is_wrong_document(htmlstring):
         sys.stderr.write("# ERROR: document is empty or too large\n")
         return None
-    return find_date(
+    result = find_date(
         htmlstring,
         extensive_search=not args.fast,
         original_date=args.original,
@@ -32,6 +35,18 @@ def cli_examine(
         min_date=args.mindate,
         max_date=args.maxdate,
     )
+    if result is None and url:
+        # Keep page dates (including canonical links) ahead of the download URL.
+        options = Extractor(
+            not args.fast,
+            get_max_date(args.maxdate),
+            get_min_date(args.mindate),
+            args.original,
+        )
+        date = extract_url_date(url, options)
+        if date is not None:
+            return date.date().isoformat()
+    return result
 
 
 def parse_args(args: list[str]) -> argparse.Namespace:
@@ -88,7 +103,7 @@ def process_args(args: argparse.Namespace) -> None:
                 htmlstring = sys.stdin.read()
             except UnicodeDecodeError as err:
                 sys.exit(f"Wrong buffer encoding: {err}\n")
-        result = cli_examine(htmlstring, args)
+        result = cli_examine(htmlstring, args, args.URL)
         if result is not None:
             sys.stdout.write(result + "\n")
 
@@ -97,7 +112,7 @@ def process_args(args: argparse.Namespace) -> None:
         with open(args.inputfile, mode="r", encoding="utf-8") as inputfile:
             for line in inputfile:
                 url = line.strip()
-                result = cli_examine(fetch_url(url), args)
+                result = cli_examine(fetch_url(url), args, url)
                 sys.stdout.write(f"{url}\t{result or 'None'}\n")
 
 
