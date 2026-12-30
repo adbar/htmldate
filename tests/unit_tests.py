@@ -1718,9 +1718,7 @@ def test_cli_outputformat():
 
     doc = BODY.format('<span class="entry-date">12. Juli 2016</span>')
     assert cli_examine(doc, parse_args(["-o", "%Y/%m/%d"])) == "2016/07/12"
-    assert (
-        cli_examine(doc, parse_args(["--outputformat", "%d.%m.%Y"])) == "12.07.2016"
-    )
+    assert cli_examine(doc, parse_args(["--outputformat", "%d.%m.%Y"])) == "12.07.2016"
 
     # stdin mode
     stdout_buf = io.StringIO()
@@ -1740,7 +1738,12 @@ def test_cli_outputformat():
         with redirect_stdout(stdout_buf):
             process_args(
                 parse_args(
-                    ["-i", os.path.join(TEST_DIR, "testlist.txt"), "--outputformat", "%Y.%m.%d"]
+                    [
+                        "-i",
+                        os.path.join(TEST_DIR, "testlist.txt"),
+                        "--outputformat",
+                        "%Y.%m.%d",
+                    ]
                 )
             )
         assert stdout_buf.getvalue() == "https://httpbun.com/html\t2016.07.12\n"

@@ -161,8 +161,8 @@ For usage instructions see ``htmldate -h``:
 .. code-block:: bash
 
     $ htmldate --help
-    usage: htmldate [-h] [-f] [-i INPUTFILE] [--original] [-min MINDATE]
-                    [-max MAXDATE] [-u URL] [-v] [--version]
+    usage: htmldate [-h] [-f] [-i INPUTFILE] [--original] [-o OUTPUTFORMAT]
+                    [-min MINDATE] [-max MAXDATE] [-u URL] [-v] [--version]
 
     options:
       -h, --help            show this help message and exit
@@ -171,6 +171,8 @@ For usage instructions see ``htmldate -h``:
                             name of input file for batch processing (similar to
                             wget -i)
       --original            original date prioritized
+      -o, --outputformat OUTPUTFORMAT
+                            format of the returned date string (default: %Y-%m-%d)
       -min, --mindate MINDATE
                             earliest acceptable date (ISO 8601 YMD)
       -max, --maxdate MAXDATE
