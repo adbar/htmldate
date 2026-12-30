@@ -120,7 +120,7 @@ DATEUTIL_DEFAULT = datetime(1, 1, 1)
 YMD_NO_SEP_PATTERN = re.compile(r"\b(\d{8})\b")
 YMD_PATTERN = re.compile(
     rf"(?:\D|^)(?:(?P<year>{YEAR_RE})[\-/.](?P<month>{MONTH_RE})[\-/.](?P<day>{DAY_RE})|"
-    rf"(?P<day2>{DAY_RE})[\-/.](?P<month2>{MONTH_RE})[\-/.](?P<year2>\d{{2,4}}))(?:\D|$)"
+    rf"(?P<day2>{DAY_RE})[\-/.](?P<month2>{DAY_RE})[\-/.](?P<year2>\d{{2,4}}))(?:\D|$)"
 )
 YM_PATTERN = re.compile(
     rf"(?:\D|^)(?:(?P<year>{YEAR_RE})[\-/.](?P<month>{MONTH_RE})|"

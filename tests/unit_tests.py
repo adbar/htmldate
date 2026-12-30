@@ -1173,6 +1173,10 @@ def test_regex_parse():
     for string in ("2020-05-25", "2020-05-25T10:00:00Z", "25.05.2020"):
         assert custom_parse(string, MIN_DATE, limit) is None, string
     assert custom_parse("2020-05", MIN_DATE, limit) == datetime.datetime(2020, 5, 1)
+    # month first with a two-digit year
+    for string in ("05/25/20", "05-25-20", "5.25.20"):
+        assert custom_parse(string, MIN_DATE, LATEST_POSSIBLE) == datetime.datetime(2020, 5, 25), string
+    assert custom_parse("25/25/20", MIN_DATE, LATEST_POSSIBLE) is None
     # so is an impossible full date
     for string in ("31.02.2020", "2020-02-31", "2020-02-30T10:00"):
         assert custom_parse(string, MIN_DATE, LATEST_POSSIBLE) is None, string
