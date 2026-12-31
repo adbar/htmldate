@@ -740,6 +740,25 @@ def test_json_ld_over_header_reserve():
     )
 
 
+@pytest.mark.parametrize(
+    ("itemprop", "original", "expected"),
+    [
+        ("datePublished dateCreated", True, "2019-05-04"),
+        ("dateCreated\tdateModified", False, "2019-05-04"),
+        ("other DatePublished", True, "2019-05-04"),
+        ("notdatepublished other", True, "2020-01-01"),
+        ("other\u00a0datePublished", True, "2020-01-01"),
+        ("dateCreated datePublished", False, "2020-01-01"),
+    ],
+)
+def test_meta_itemprop_tokens(itemprop, original, expected):
+    page = (
+        f'<html><head><meta itemprop="{itemprop}" content="2019-05-04"/></head>'
+        '<body><time datetime="2020-01-01">later</time></body></html>'
+    )
+    assert find_date(page, extensive_search=False, original_date=original) == expected
+
+
 def test_examine_header():
     """The examine_header() wrapper must return the header date, falling back
     to the less reliable "reserve" date when nothing else was found."""

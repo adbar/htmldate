@@ -174,7 +174,7 @@ PROPERTY_MODIFIED = {
 
 ITEMPROP_ATTRS_ORIGINAL = {"datecreated", "datepublished", "pubyear"}
 ITEMPROP_ATTRS_MODIFIED = {"datemodified", "dateupdate"}
-ITEMPROP_ATTRS = ITEMPROP_ATTRS_ORIGINAL.union(ITEMPROP_ATTRS_MODIFIED)
+HTML_WHITESPACE = re.compile(r"[ \t\n\f\r]+")
 CLASS_ATTRS = {"date-published", "published", "time published"}
 
 NON_DIGITS_REGEX = re.compile(r"\D+$")
@@ -419,24 +419,15 @@ def examine_header_dates(
                         reserve = attempt
         # itemprop
         elif "itemprop" in elem.attrib:
-            attribute = elem.get("itemprop", "").lower()
-            # original: store / updated: override date
-            if attribute in ITEMPROP_ATTRS:
+            properties = HTML_WHITESPACE.split(elem.get("itemprop", "").lower())
+            wanted = (
+                ITEMPROP_ATTRS_ORIGINAL if options.original else ITEMPROP_ATTRS_MODIFIED
+            )
+            if not wanted.isdisjoint(properties):
                 LOGGER.debug("examining meta itemprop: %s", logstring(elem))
-                attempt = tryfunc(elem.get("datetime") or content)
-                # store value
-                if attempt is not None:
-                    if attribute in (
-                        ITEMPROP_ATTRS_ORIGINAL
-                        if options.original
-                        else ITEMPROP_ATTRS_MODIFIED
-                    ):
-                        headerdate = attempt
-                    # put on hold: hurts precision
-                    # else:
-                    #    reserve = attempt
+                headerdate = tryfunc(elem.get("datetime") or content)
             # reserve with copyrightyear
-            elif attribute == "copyrightyear":
+            elif "copyrightyear" in properties:
                 LOGGER.debug("examining meta itemprop: %s", logstring(elem))
                 if content is not None:
                     attempt = validate_ymd(content + "-01-01", options.min, options.max)
