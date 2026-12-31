@@ -25,7 +25,7 @@ Overview
      - Prefer the original publication date to the last update
    * - ``outputformat``
      - ``"%Y-%m-%d"``
-     -
+     - ``-o``, ``--outputformat``
      - Format of the returned string
    * - ``min_date``
      - ``1995-01-01``
