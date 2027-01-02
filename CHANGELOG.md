@@ -19,6 +19,7 @@
 - fix: nested elements such as `video > track` no longer stop the removal of unwanted elements
 - fix: `<time pubdate>` written as a bare boolean attribute is read as the publication date, as `pubdate="pubdate"` is
 - feature: Russian month names in text-based extraction (#156)
+- feature: Japanese dates with an era year ("令和7年10月12日"), with both calendars ("2025年(令和7年)10月12日") or in full-width digits ("２０２５年１０月１２日")
 - fix: prefer JSON-LD dates over less reliable header fallbacks (#195)
 - fix: modification dates in `<meta name=...>` elements are no longer ignored after a publication date (default `original_date=False`)
 

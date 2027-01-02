@@ -134,6 +134,16 @@ CJK_YMD_PATTERN = re.compile(
     rf"(?P<day>{DAY_RE}){CJK_DAY_END}"
 )
 
+# Japanese era years, e.g. 令和7年10月12日 is 2025-10-12; 元 is year 1
+JAPANESE_ERAS = {"平成": 1988, "令和": 2018}
+ERA_YEAR_RE = rf"({'|'.join(JAPANESE_ERAS)})\s?(元|\d{{1,2}})"
+# the year in the other calendar, as in 2025年(令和7年) or 令和7(2025)年
+OTHER_YEAR_RE = r"(?:\s?[(（][^()（）]{1,8}[)）])?"
+JAPANESE_DATE_PATTERN = re.compile(
+    rf"(?:{ERA_YEAR_RE}|(\d{{4}})){OTHER_YEAR_RE}\s?年{OTHER_YEAR_RE}\s?"
+    r"(\d{1,2})\s?月\s?(\d{1,2})"
+)
+
 # any word from its start, MONTH_NUMBERS decides
 MONTH_WORD = r"(?<![^\W\d_])[^\W\d_]{3,}"
 LONG_TEXT_PATTERN = re.compile(
@@ -527,8 +537,8 @@ def _date_candidates(string: str) -> Iterator[datetime | None]:
             LOGGER.debug("regex value error: %s", match[0])
 
     # 4. Try the CJK year-month-day pattern
-    cjk_match = CJK_YMD_PATTERN.search(string)
-    if cjk_match:
+    cjk_match = None
+    for cjk_match in CJK_YMD_PATTERN.finditer(string):
         try:
             yield datetime(
                 int(cjk_match.group("year")),
@@ -549,6 +559,14 @@ def _date_candidates(string: str) -> Iterator[datetime | None]:
 
     # 6. Try the other regex pattern
     yield regex_parse(string)
+
+
+def simplify_japanese_date(match: re.Match[str]) -> str:
+    "Write a date with a single Gregorian year and ASCII digits."
+    era, era_year, year, month, day = match.groups()
+    if era:
+        year = JAPANESE_ERAS[era] + (1 if era_year == "元" else int(era_year))
+    return f"{int(year)}年{int(month)}月{int(day)}"
 
 
 def custom_parse(
@@ -587,6 +605,7 @@ def try_date_expr(
 
     # trim
     string = cut_segment(trim_text(string))
+    string = JAPANESE_DATE_PATTERN.sub(simplify_japanese_date, string)
 
     # formal constraint: 4 to 18 digits
     if not string or not 4 <= sum(map(str.isdigit, string)) <= 18:
