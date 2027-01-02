@@ -1327,6 +1327,47 @@ def test_cjk_dates():
         assert find_date(doc) == "2025-10-12"
 
 
+def test_japanese_eras():
+    """Japanese era years are converted, alone or next to a Gregorian year"""
+    for text, expected in (
+        ("令和7年10月12日", "2025-10-12"),
+        # three digits only
+        ("更新日:令和7年1月5日", "2025-01-05"),
+        ("令和 7 年 10 月 12 日", "2025-10-12"),
+        ("令和元年5月1日", "2019-05-01"),
+        ("平成31年4月30日", "2019-04-30"),
+        # full-width digits
+        ("令和７年１０月１２日", "2025-10-12"),
+        ("２０２５年１０月１２日", "2025-10-12"),
+        # both calendars
+        ("令和7年(2025年)10月12日", "2025-10-12"),
+        ("令和7（2025）年10月12日", "2025-10-12"),
+        ("2025年(令和7年)10月12日", "2025-10-12"),
+        ("2025（令和7）年10月12日", "2025-10-12"),
+        # other years and numbers in the same text
+        ("令和4年度・令和5年度・令和6年度 2025年10月12日", "2025-10-12"),
+        ("平成2010年10月12日", "2010-10-12"),
+        ("NO１２ 2025年10月12日", "2025-10-12"),
+        # a date in the future does not hide the next one
+        ("令和20年4月1日施行 2025年10月12日", "2025-10-12"),
+    ):
+        assert ymd(try_date_expr(text, False, MIN_DATE, LATEST_POSSIBLE)) == expected
+        doc = f'<html><body><p class="date">{text}</p></body></html>'
+        assert find_date(doc, extensive_search=False) == expected
+        assert find_date(doc) == expected
+    for text in (
+        "令和7年13月1日",
+        "令和7年2月30日",
+        "令和7年10月",
+        # fiscal year
+        "令和7年度 第3回 10月12日",
+        "令和2-4年度",
+        "昭和64年1月7日",
+    ):
+        for extensive in (False, True):
+            assert try_date_expr(text, extensive, MIN_DATE, LATEST_POSSIBLE) is None
+
+
 def test_external_date_parser():
     """test external date parser"""
     for string, expected in (
